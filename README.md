@@ -1,21 +1,25 @@
 # Mini MCP-Based Command Centre
 
-A lightweight task-management and analytics solution integrating **Telegram, IBM Context Forge, Trello, and Power BI** through the Model Context Protocol (MCP).
+A centralized task management and reporting system built using **Telegram Bot API, Python, IBM MCP Context Forge, Trello MCP, and Power BI MCP**.
 
-The project demonstrates how multiple MCP servers can be registered with a central gateway and accessed through a messaging-based command interface.
+The project allows users to manage tasks through Telegram commands, route operations through an MCP gateway, synchronize task data into a CSV file, and generate task-performance reports.
 
 ## 1. Project Overview
 
-The Mini MCP-Based Command Centre provides a unified interface for managing Trello tasks and viewing task performance metrics through Telegram.
+The Mini MCP-Based Command Centre demonstrates how multiple MCP servers can be integrated through IBM MCP Context Forge to build a centralized task management and reporting system.
 
-A Python-based Telegram bot processes user commands and routes application operations through the IBM Context Forge MCP Gateway. The gateway connects to two independent MCP servers:
+Users interact with the application through a Telegram bot. A Python command processor interprets user commands and communicates with the IBM MCP Context Forge gateway using JSON-RPC.
 
-- **Trello MCP Server:** Manages tasks and their statuses using the Trello REST API.
-- **Power BI MCP Server:** Provides task analytics and KPI calculations using synchronized task data.
+The gateway routes requests to the appropriate MCP server:
 
-A Python synchronization script retrieves task information through the gateway and exports it to a CSV file. Power BI Desktop uses this CSV file as its reporting data source.
+- **Trello MCP Server:** Handles task creation, listing, assignment, and status updates through the Trello REST API.
+- **Power BI MCP Server:** Reads synchronized task data from a CSV file and provides reporting metrics.
+- **Python Data Synchronization Script:** Fetches task information through the MCP gateway and updates the CSV dataset.
+- **Power BI Desktop:** Uses the CSV dataset to display task-performance metrics and visualizations.
 
-## 2. Architecture
+The project demonstrates MCP-based integration, API communication, task automation, data synchronization, and reporting.
+
+## 2. System Architecture
 
 ```mermaid
 flowchart TD
@@ -33,92 +37,86 @@ flowchart TD
     S -->|List tasks through gateway| G
     S --> C[tasks.csv]
 
+    C --> PM
     C --> P[Power BI Desktop]
     P --> D[Task Analytics Dashboard]
 ```
 
+### Architecture Components
+
+| Component | Responsibility |
+|---|---|
+| Telegram Bot | Provides the user interface for task management and reporting commands. |
+| Python Command Processor | Parses commands and sends requests to the MCP gateway. |
+| IBM MCP Context Forge | Acts as the central MCP gateway and routes tool requests to registered MCP servers. |
+| Trello MCP Server | Executes task-management operations using the Trello REST API. |
+| Power BI MCP Server | Reads task data from CSV and calculates reporting metrics. |
+| Data Sync Script | Retrieves tasks through the gateway and updates the CSV dataset. |
+| Power BI Desktop | Displays task analytics through an interactive dashboard. |
+
 ## 3. Technology Stack
 
-| Component | Technology |
-|---|---|
-| Programming language | Python |
-| Messaging platform | Telegram Bot API |
-| MCP Gateway | IBM Context Forge |
-| Communication protocol | Model Context Protocol (MCP) |
-| Gateway communication | JSON-RPC |
-| Task management | Trello |
-| External integration | Trello REST API |
-| Data synchronization | Python, CSV |
-| Analytics and visualization | Power BI Desktop |
-| HTTP communication | Python Requests |
-| Environment configuration | Python dotenv |
+- **Programming Language:** Python
+- **Messaging Platform:** Telegram Bot API
+- **MCP Gateway:** IBM MCP Context Forge
+- **Integration Protocol:** Model Context Protocol (MCP)
+- **Communication:** JSON-RPC, HTTP
+- **Task Management:** Trello
+- **External API:** Trello REST API
+- **Data Storage / Synchronization:** CSV
+- **Reporting and Visualization:** Power BI Desktop
+- **Python Libraries:** Requests, python-dotenv, and other dependencies listed in `requirements.txt`
 
 ## 4. Key Features
 
-### Telegram Command Interface
+### Telegram-Based Task Management
 
-Users can interact with the system using Telegram commands:
+Users can interact with the system using Telegram commands.
 
 | Command | Description |
 |---|---|
-| `/list` | Retrieve Trello tasks |
-| `/create Task name` | Create a new Trello task |
-| `/complete CARD_ID` | Mark a task as completed |
-| `/summary` | Retrieve task performance KPIs |
+| `/list` | Displays the existing tasks. |
+| `/create Task name` | Creates a new task in Trello. |
+| `/complete CARD_ID` | Updates a task's status to completed. |
+| `/summary` | Generates a task-performance summary. |
 
-### Trello MCP Server
+### Trello Integration
 
-The Trello MCP server exposes task-management tools through the Context Forge Gateway.
+The Trello MCP server provides task-management functionality through four tools:
 
-Implemented operations:
+- Create task
+- List tasks
+- Assign task
+- Update task status
 
-- Create tasks.
-- List tasks.
-- Assign tasks to members.
-- Update task statuses.
-- Prevent duplicate task creation through a name-based check.
+The server uses the Trello REST API to perform actual operations on the Trello board.
 
-The server communicates with Trello using its REST API.
+### Power BI MCP Integration
 
-### Power BI MCP Server
+The Power BI MCP server provides reporting functionality through three tools:
 
-The Power BI MCP server exposes reporting tools for task analytics.
+- `get_task_summary`
+- `get_overdue_tasks`
+- `get_completion_rate`
 
-Available reporting operations:
-
-- Task summary.
-- Overdue task analysis.
-- Completion rate calculation.
-
-The reporting tools use the synchronized CSV dataset.
+These tools read the synchronized CSV dataset and calculate task-performance metrics.
 
 ### Automated Data Synchronization
 
-The Python synchronization script:
+The Python synchronization script retrieves task information through the MCP gateway and updates `data/tasks.csv`.
 
-1. Requests task information through the Context Forge Gateway.
-2. Retrieves the Trello task data.
-3. Extracts task details.
-4. Writes the information into `data/tasks.csv`.
-5. Records a UTC synchronization timestamp.
-
-The Telegram bot triggers this synchronization after successful task creation or status updates.
+The Telegram bot triggers synchronization after successful task creation and completion/status updates.
 
 ### Power BI Dashboard
 
-The dashboard provides an overview of task performance.
+The Power BI Desktop dashboard presents task-performance information through KPI cards and visualizations, including:
 
-Key metrics include:
-
-- Total tasks.
-- Pending tasks.
-- In-progress tasks.
-- Completed tasks.
-- Overdue tasks.
-- Completion rate.
-- Task status distribution.
-
-The Power BI Desktop report uses `data/tasks.csv` as its data source. After synchronization, the report can be updated using Power BI Desktop's Refresh functionality.
+- Total tasks
+- Pending tasks
+- In-progress tasks
+- Completed tasks
+- Overdue tasks
+- Completion rate
 
 ## 5. Project Structure
 
@@ -130,8 +128,6 @@ mini-mcp-command-center/
 │   ├── command_parser.py
 │   ├── main.py
 │   └── telegram_bot.py
-│
-├── config/
 │
 ├── data/
 │   └── tasks.csv
@@ -145,198 +141,261 @@ mini-mcp-command-center/
 │
 ├── telegram_bot.py
 ├── requirements.txt
+├── .env.example
+├── .gitignore
 ├── README.md
+├── architecture.md
 ├── TEST_CASES.md
-├── MCP_Command_Centre_Dashboard.pbix
-└── .gitignore
+└── MCP_Command_Centre_Dashboard.pbix
 ```
 
-### Important Files
-
-| File | Responsibility |
-|---|---|
-| `telegram_bot.py` | Main Telegram command processor and gateway client |
-| `trello-mcp/server.py` | Implements Trello MCP tools |
-| `powerbi-mcp/server.py` | Implements analytics MCP tools |
-| `powerbi-mcp/sync_tasks.py` | Synchronizes Trello tasks into CSV through the gateway |
-| `data/tasks.csv` | Shared reporting dataset |
-| `MCP_Command_Centre_Dashboard.pbix` | Power BI dashboard |
-| `requirements.txt` | Python dependencies |
-| `TEST_CASES.md` | Project test cases |
+**Note:** The IBM MCP Context Forge source repository is maintained separately and is not included in this project repository.
 
 ## 6. How the System Works
 
-1. A user sends a command through Telegram.
-2. The Python Telegram bot interprets the command.
-3. The bot sends a JSON-RPC tool request to IBM Context Forge.
-4. Context Forge routes the request to the appropriate MCP server.
-5. The Trello MCP server performs task operations using the Trello REST API, or the Power BI MCP server returns reporting results.
-6. After successful task creation or status updates, the bot triggers the synchronization script.
-7. The synchronization script retrieves task data through the gateway and updates the CSV file.
-8. Power BI Desktop reads the synchronized CSV data and displays task analytics after refresh.
+### 6.1 Task Management Flow
+
+1. The user sends a command through Telegram.
+2. The Python Telegram bot receives and interprets the command.
+3. The command processor sends a JSON-RPC request to the IBM MCP Context Forge gateway.
+4. The gateway routes the request to the appropriate Trello MCP tool.
+5. The Trello MCP server communicates with the Trello REST API.
+6. Trello performs the requested task operation.
+7. The result is returned through the MCP gateway to the Telegram bot.
+8. The bot sends the response to the user.
+
+### 6.2 Data Synchronization Flow
+
+1. After a successful task creation or completion/status update, the Telegram bot triggers the Python synchronization script.
+2. The script requests the latest task information through the MCP gateway.
+3. The gateway routes the request to the Trello MCP server.
+4. The retrieved task data is processed and written to `data/tasks.csv`.
+5. The CSV dataset becomes the data source for the Power BI MCP reporting tools and Power BI Desktop dashboard.
+
+### 6.3 Reporting Flow
+
+1. The user sends `/summary` through Telegram.
+2. The Python bot sends a reporting request through the MCP gateway.
+3. The gateway routes the request to the Power BI MCP server.
+4. The Power BI MCP server reads the synchronized CSV dataset.
+5. It calculates the requested task-performance metrics.
+6. The results are returned to the Telegram bot.
+
+Power BI Desktop separately uses the same CSV dataset to display the dashboard. The Desktop report must be refreshed manually after the CSV file is updated.
 
 ## 7. Setup and Configuration
 
-### Prerequisites
+### 7.1 Prerequisites
+
+Install or prepare the following:
 
 - Python 3.12
 - Git
 - Telegram account and bot token
 - Trello account and API credentials
-- IBM Context Forge Gateway
+- IBM MCP Context Forge
 - Power BI Desktop
 
-### Install Python Dependencies
+### 7.2 Clone the Project Repository
 
-Clone the repository:
+Open PowerShell and execute:
 
-```bash
+```powershell
 git clone https://github.com/MadanKumarMani/mini-mcp-command-center.git
+
 cd mini-mcp-command-center
 ```
+
+### 7.3 Set Up the Main Python Environment
 
 Create and activate a virtual environment:
 
 ```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+python -m venv .venv
+
+.\.venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+Install the project dependencies:
 
-```bash
+```powershell
 pip install -r requirements.txt
 ```
 
-### Environment Variables
+### 7.4 Configure Environment Variables
 
-Create a `.env` file in the project root.
+Create a `.env` file in the project root directory.
 
-Configure the following variables:
+Add the following variables:
 
 ```env
 TELEGRAM_BOT_TOKEN=your_telegram_bot_token
+
 TRELLO_API_KEY=your_trello_api_key
 TRELLO_TOKEN=your_trello_token
-MCPGATEWAY_BEARER_TOKEN=your_gateway_token
+
+MCPGATEWAY_BEARER_TOKEN=your_gateway_bearer_token
 ```
 
-Use your own credentials. Never commit `.env` or expose API tokens publicly.
+Replace the placeholder values with your actual credentials.
 
+**Important:** Never upload your `.env` file or expose API tokens and credentials in the GitHub repository.
 
-### Configure IBM Context Forge
+### 7.5 Set Up IBM MCP Context Forge
 
-IBM MCP Context Forge is used as the central gateway to register and route requests to the Trello and Power BI MCP servers.
+Clone the IBM MCP Context Forge repository separately:
 
-**1. Install Context Forge**
-
-Clone the official repository:
-
-```bash
+```powershell
 git clone https://github.com/IBM/mcp-context-forge.git
+
 cd mcp-context-forge
 ```
 
-Create and activate a virtual environment, then install the gateway dependencies according to the official installation instructions.
+Create and activate its virtual environment:
 
-**2. Start the Gateway**
+```powershell
+python -m venv .venv
 
-Start the Context Forge gateway using the configured Python environment:
+.\.venv\Scripts\Activate.ps1
+```
 
-```bash
+Install the dependencies according to the IBM MCP Context Forge installation instructions for the version being used.
+
+Start the gateway:
+
+```powershell
 mcpgateway --host 127.0.0.1 --port 4444
 ```
 
-The gateway dashboard is available at:
+The gateway runs locally at:
 
-`http://127.0.0.1:4444`
+```text
+http://127.0.0.1:4444
+```
 
-**3. Register MCP Servers**
-
-Register the following MCP servers through the Context Forge dashboard:
+Open the Context Forge dashboard and register the two MCP servers:
 
 | MCP Server | Endpoint |
 |---|---|
 | Trello MCP | `http://localhost:8000/mcp` |
 | Power BI MCP | `http://localhost:8001/mcp` |
 
-Configure the required gateway authentication and ensure both MCP servers are running and reachable.
+After registration, verify that both servers are available and their tools are visible through the gateway.
 
-**4. Verify Tool Registration**
+Expected registered tools:
 
-After registration, verify that both servers are available and their tools are exposed through the gateway.
+- Trello MCP: 4 tools
+- Power BI MCP: 3 tools
 
-- Trello MCP: 4 tools for task management.
-- Power BI MCP: 3 tools for reporting and KPI calculations.
+### 7.6 Start the Trello MCP Server
 
-The Telegram bot communicates with the gateway using JSON-RPC requests and the configured bearer token.
-
-### Start the MCP Servers
-
-Start the Trello MCP server in its own terminal:
+Open a new PowerShell terminal:
 
 ```powershell
-cd trello-mcp
+cd mini-mcp-command-center\trello-mcp
+```
+
+Activate its virtual environment:
+
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
+
+Start the server:
+
+```powershell
 python server.py
 ```
 
-Start the Power BI MCP server in another terminal:
+The Trello MCP server runs on port `8000`.
+
+### 7.7 Start the Power BI MCP Server
+
+Open another PowerShell terminal:
 
 ```powershell
-cd powerbi-mcp
+cd mini-mcp-command-center\powerbi-mcp
+```
+
+Activate its virtual environment:
+
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
+
+Start the server:
+
+```powershell
 python server.py
 ```
 
-Start the Context Forge Gateway in its configured environment.
+The Power BI MCP server runs on port `8001`.
 
-Finally, start the Telegram bot from the project root:
+### 7.8 Start the Telegram Bot
+
+Open another PowerShell terminal and navigate to the project root:
+
+```powershell
+cd mini-mcp-command-center
+```
+
+Activate the root virtual environment:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Run the Telegram bot:
 
 ```powershell
 python telegram_bot.py
 ```
 
+Ensure that the Context Forge gateway and both MCP servers are running before starting the bot.
+
 ## 8. Testing
 
-The system was tested through Telegram commands and gateway-routed MCP tool operations.
+The project can be tested using Telegram commands.
 
-Test scenarios include:
+| Test | Command | Expected Result |
+|---|---|---|
+| List tasks | `/list` | Displays tasks retrieved from Trello. |
+| Create task | `/create Prepare project documentation` | Creates a task in Trello. |
+| Complete task | `/complete CARD_ID` | Updates the selected task's status. |
+| Generate summary | `/summary` | Returns task-performance metrics. |
 
-- Creating a Trello task.
-- Listing existing tasks.
-- Updating a task status.
-- Retrieving task summaries.
-- Detecting duplicate task creation.
-- Synchronizing task data into CSV.
-- Verifying updated task information in Power BI Desktop.
-
-Refer to [TEST_CASES.md](TEST_CASES.md) for the test scenarios.
+Additional test cases and their expected results are documented in [TEST_CASES.md](TEST_CASES.md).
 
 ## 9. Limitations and Future Improvements
 
 ### Current Limitations
 
-- Power BI Desktop refresh is manual; CSV synchronization does not automatically refresh an already-open report.
-- The reporting MCP tools calculate KPIs from the synchronized CSV dataset rather than querying a live Power BI Service semantic model.
-- Power BI Service integration was not implemented because the project uses Power BI Desktop.
-- The current implementation is designed as a local demonstration rather than a production deployment.
+- The application is implemented as a local proof of concept.
+- The Telegram command processor uses deterministic command parsing; an LLM is not required for the current implementation.
+- The Power BI MCP server calculates metrics from the synchronized CSV file rather than querying a Power BI Service dataset.
+- Power BI Desktop requires a manual refresh after the CSV is updated.
+- Automatic synchronization is triggered by supported Telegram task changes. Changes made directly in Trello are not automatically synchronized by the bot.
+- Duplicate task prevention uses task-name comparison. It is not an atomic operation, so simultaneous requests may still create duplicates.
+- The system depends on the availability of the Telegram API, Trello API, MCP gateway, and registered MCP servers.
 
-### Future Enhancements
+### Future Improvements
 
+- Implement scheduled background data synchronization.
 - Integrate Power BI Service for automated dataset refresh.
-- Add scheduled data synchronization.
-- Implement more advanced task assignment and filtering.
-- Add authentication and role-based access controls.
-- Improve logging, monitoring, and error handling.
-- Add more MCP servers and external integrations.
+- Add more advanced task filters and reporting metrics.
+- Introduce improved duplicate detection and concurrency handling.
+- Add authentication and role-based access control.
+- Deploy the application to a cloud environment.
+- Integrate an LLM-based natural-language command interface if required.
 
 ## 10. Project Objective
 
-This project demonstrates practical implementation of MCP-based system integration, centralized tool routing, messaging-based automation, external API communication, data synchronization, and business analytics.
+The objective of this project is to demonstrate practical MCP-based system integration by connecting multiple services through IBM MCP Context Forge.
 
-It illustrates how independent applications can work together through a centralized MCP gateway to provide a unified command and reporting experience.
+It brings together messaging, task management, API communication, data synchronization, and reporting in a single workflow.
+
+Through this implementation, the project demonstrates how MCP servers can expose tools to a centralized gateway, allowing different applications and services to communicate through a common integration layer.
 
 ---
 
-**Developed as a Mini MCP-Based Command Centre**
+**Built with Python, Telegram Bot API, IBM MCP Context Forge, Trello MCP, and Power BI.**
