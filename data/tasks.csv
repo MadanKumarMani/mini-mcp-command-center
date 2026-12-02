@@ -1,0 +1,13 @@
+task_id,task_name,status,due_date,assigned_member,sync_timestamp
+6b0eda30a57b9889564103be,Prepare project documentation,pending,,,2026-12-02T08:52:49.713612+00:00
+6b0f06aac83861c4589443f9,Test live sync,pending,,,2026-12-02T08:52:49.713612+00:00
+6b0f138d38e804cce8540cb8,Duplicate test,pending,,,2026-12-02T08:52:49.713612+00:00
+6b0f139d81635b37bbd3ab54,Duplicate test,pending,,,2026-12-02T08:52:49.713612+00:00
+6b0f194deb5b281eeaa9e7a4,Latency measurement test,pending,,,2026-12-02T08:52:49.713612+00:00
+6b0f24bb1552225666a23237,Automatic sync test,pending,,,2026-12-02T08:52:49.713612+00:00
+6b0f26813fa6ff8013411dfe,Telegram response test,pending,,,2026-12-02T08:52:49.713612+00:00
+6b0eb4c6728cd61046a364e8,Test task - MCP integration,in progress,,,2026-12-02T08:52:49.713612+00:00
+6b0edabf1961e608367bdbe1,Complete initial setup,completed,,,2026-12-02T08:52:49.713612+00:00
+6b0efbe3a5c94288eebc8498,Prepare final project demo,completed,,,2026-12-02T08:52:49.713612+00:00
+6b0f288181c3a494c203385f,Final response test,completed,,,2026-12-02T08:52:49.713612+00:00
+6b0fdaa9307ba2f4d451c3a7,GitHub integration test,completed,,,2026-12-02T08:52:49.713612+00:00
