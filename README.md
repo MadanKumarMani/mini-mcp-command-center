@@ -141,7 +141,6 @@ mini-mcp-command-center/
 │
 ├── telegram_bot.py
 ├── requirements.txt
-├── .env.example
 ├── .gitignore
 ├── README.md
 ├── architecture.md
