@@ -223,20 +223,53 @@ MCPGATEWAY_BEARER_TOKEN=your_gateway_token
 
 Use your own credentials. Never commit `.env` or expose API tokens publicly.
 
+
 ### Configure IBM Context Forge
 
-Install and configure IBM Context Forge separately, then start the gateway on:
+IBM MCP Context Forge is used as the central gateway to register and route requests to the Trello and Power BI MCP servers.
 
-```text
-http://127.0.0.1:4444
+**1. Install Context Forge**
+
+Clone the official repository:
+
+```bash
+git clone https://github.com/IBM/mcp-context-forge.git
+cd mcp-context-forge
 ```
 
-Register both MCP servers with the gateway:
+Create and activate a virtual environment, then install the gateway dependencies according to the official installation instructions.
 
-- Trello MCP Server: `http://localhost:8000/mcp`
-- Power BI MCP Server: `http://localhost:8001/mcp`
+**2. Start the Gateway**
 
-Ensure the gateway has the required authentication configuration and both servers are reachable.
+Start the Context Forge gateway using the configured Python environment:
+
+```bash
+mcpgateway --host 127.0.0.1 --port 4444
+```
+
+The gateway dashboard is available at:
+
+`http://127.0.0.1:4444`
+
+**3. Register MCP Servers**
+
+Register the following MCP servers through the Context Forge dashboard:
+
+| MCP Server | Endpoint |
+|---|---|
+| Trello MCP | `http://localhost:8000/mcp` |
+| Power BI MCP | `http://localhost:8001/mcp` |
+
+Configure the required gateway authentication and ensure both MCP servers are running and reachable.
+
+**4. Verify Tool Registration**
+
+After registration, verify that both servers are available and their tools are exposed through the gateway.
+
+- Trello MCP: 4 tools for task management.
+- Power BI MCP: 3 tools for reporting and KPI calculations.
+
+The Telegram bot communicates with the gateway using JSON-RPC requests and the configured bearer token.
 
 ### Start the MCP Servers
 
